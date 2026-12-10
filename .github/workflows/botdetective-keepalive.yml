@@ -1,0 +1,23 @@
+name: Keep the game's database awake
+
+# Asks the database for the players' results once a day, so the free Supabase project is not paused for inactivity.
+# The address and key below are the public ones the game itself uses (they are in botdetective-shim.js); nothing secret is here.
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+# This job only sends one request to the database. It needs nothing from the repository.
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Daily ping
+        run: |
+          curl -sS -f -X POST "https://jmtzeijwjbpellxybhdv.supabase.co/rest/v1/rpc/player_results" \
+            -H "apikey: sb_publishable_Wk-bzbKKWNCMx6Y9AC-BNQ_0R3WVB06" \
+            -H "Content-Type: application/json" \
+            -d '{"p_case": 1}' -o /dev/null
